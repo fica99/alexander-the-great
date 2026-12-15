@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>map debug</title>
+<style>html,body{margin:0;background:#17110d}canvas{display:block}</style>
+<canvas id="c" width="1800" height="1100"></canvas>
+<script src="../src/map-data.js"></script>
+<script>
+const D = window.MAP_DATA, c = document.getElementById('c'), g = c.getContext('2d');
+const [[x0, y0], [x1, y1]] = D.extent;
+const hp = location.hash.slice(1).split(',').map(Number);
+let s = Math.min(c.width / (x1 - x0), c.height / (y1 - y0));
+if (hp.length === 3) { s = hp[2]; g.setTransform(s, 0, 0, s, c.width / 2 - hp[0] * s, c.height / 2 - hp[1] * s); }
+else g.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
+g.fillStyle = '#17110d'; g.fillRect(-1e5, -1e5, 2e5, 2e5);
+const ring = (pts) => { g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); };
+g.beginPath(); for (const r of D.land) ring(r.pts); g.fillStyle = '#9c5a35'; g.fill('evenodd');
+g.save(); g.beginPath(); for (const r of D.land) ring(r.pts); g.clip('evenodd');
+g.beginPath(); ring(D.persia); g.fillStyle = 'rgba(49,87,184,.8)'; g.fill();
+g.beginPath(); ring(D.home); g.fillStyle = 'rgba(255,138,61,.85)'; g.fill();
+g.restore();
+g.lineWidth = 1.5 / s; g.strokeStyle = '#17110d';
+for (const r of D.rivers) { g.beginPath(); const p = r.pts; g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); }
+g.strokeStyle = '#000'; g.lineWidth = 3 / s;
+for (const m of D.mountains) { g.beginPath(); const p = m.pts; g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); }
+g.strokeStyle = '#f2e3c9'; g.lineWidth = 2 / s; g.beginPath();
+D.route.forEach((r, i) => i ? g.lineTo(r.at[0], r.at[1]) : g.moveTo(r.at[0], r.at[1])); g.stroke();
+g.fillStyle = '#f2e3c9'; g.font = `${14 / s}px sans-serif`;
+for (const l of D.labels) { g.fillText(l.text, l.at[0], l.at[1]); }
+</script>

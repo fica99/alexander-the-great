@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15100c">
+<meta name="description" content="Alexander the Great’s campaign in one minute: an interactive map for a history lesson.">
+<title>Alexander the Great’s campaign</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Map of Alexander the Great’s campaign">
+  <div class="world" id="world">
+    <canvas id="map" aria-hidden="true"></canvas>
+    <div class="fx fx-sheen" aria-hidden="true"></div>
+    <div class="fx fx-vignette" aria-hidden="true"></div>
+    <div class="fx fx-grain" aria-hidden="true"></div>
+    <div class="fx fx-flash" id="flash" aria-hidden="true"></div>
+  </div>
+
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+  <header class="hud">
+    <p class="era" id="era" aria-live="polite">
+      <span class="era-num" id="era-num" aria-hidden="true"></span>
+      <span class="era-suffix">BC</span>
+      <span class="sr-only" id="era-sr"></span>
+    </p>
+    <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="sound-body" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/>
+        <path class="sound-wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/>
+        <path class="sound-off" d="M16 9.5l5 5M21 9.5l-5 5"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="title" id="title" aria-labelledby="title-h">
+    <h1 id="title-h" class="title-h">Alexander the Great</h1>
+    <p class="title-fact">He became king of Macedonia at&nbsp;20.</p>
+    <p class="title-aside">His lands are orange on the map.</p>
+  </section>
+
+  <div class="caption" id="caption" aria-live="polite">
+    <p class="caption-main" id="caption-main"></p>
+    <p class="caption-aside" id="caption-aside"></p>
+  </div>
+
+  <div class="hint" id="hint">
+    <svg class="hint-icon" viewBox="0 0 40 56" aria-hidden="true">
+      <path class="hint-track" d="M20 50V8"/>
+      <circle class="hint-dot" id="hint-dot" cx="20" cy="44" r="7"/>
+    </svg>
+    <span class="hint-text" id="hint-text">Swipe up to lead the army</span>
+  </div>
+
+  <section class="stop" id="stop" aria-labelledby="stop-h" hidden>
+    <div class="stop-backdrop" id="stop-backdrop" aria-hidden="true"></div>
+    <div class="stop-body" id="stop-body">
+      <h2 class="stop-h" id="stop-h">The Gordian Knot</h2>
+      <p class="stop-text" id="stop-text">Legend says: whoever unties this knot will rule Asia.</p>
+      <button class="tondo" id="tondo" type="button" aria-describedby="stop-hint">
+        <span class="sr-only">Cut the knot</span>
+        <svg id="tondo-svg" viewBox="-160 -160 320 320" aria-hidden="true">
+          <defs>
+            <radialGradient id="glaze-sheen" cx="38%" cy="30%" r="75%">
+              <stop offset="0" stop-color="#3a2a20"/>
+              <stop offset=".55" stop-color="#1a120d"/>
+              <stop offset="1" stop-color="#0f0a07"/>
+            </radialGradient>
+            <clipPath id="tondo-clip"><circle r="139"/></clipPath>
+            <clipPath id="half-a"><polygon id="half-a-poly" points="0,0"/></clipPath>
+            <clipPath id="half-b"><polygon id="half-b-poly" points="0,0"/></clipPath>
+            <g id="knot-art">
+              <rect class="yoke" x="-170" y="-9" width="340" height="18" rx="4"/>
+              <path class="yoke-grain" d="M-170 -2H170M-170 4H170"/>
+            </g>
+          </defs>
+          <circle class="tondo-ring" r="158"/>
+          <path class="tondo-meander" id="tondo-meander" d=""/>
+          <circle class="tondo-disc" r="140" fill="url(#glaze-sheen)"/>
+          <g clip-path="url(#tondo-clip)">
+            <g id="knot-whole"><use href="#knot-art"/></g>
+            <g id="knot-half-a" class="knot-half" clip-path="url(#half-a)" style="display:none"><use href="#knot-art"/></g>
+            <g id="knot-half-b" class="knot-half" clip-path="url(#half-b)" style="display:none"><use href="#knot-art"/></g>
+            <g id="knot-fx"></g>
+          </g>
+          <polyline class="trail" id="trail" points=""/>
+        </svg>
+      </button>
+      <p class="stop-hint" id="stop-hint">Swipe across the knot to cut it</p>
+      <div class="stop-result" id="stop-result" aria-live="polite">
+        <p class="stop-result-main" id="stop-result-main"></p>
+        <p class="stop-result-aside" id="stop-result-aside"></p>
+        <button class="btn" id="stop-next" type="button">March on</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta" id="cta" hidden>
+    <button class="btn" id="quiz-start" type="button">Answer 3 questions</button>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-q" hidden>
+    <p class="quiz-progress" id="quiz-progress"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="sr-only" id="quiz-progress-sr"></span></p>
+    <h2 class="quiz-q" id="quiz-q" tabindex="-1"></h2>
+    <div class="quiz-options" id="quiz-options"></div>
+    <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+  </section>
+
+  <section class="end" id="end" aria-labelledby="end-h" hidden>
+    <h2 class="end-h" id="end-h" tabindex="-1"></h2>
+    <p class="end-text" id="end-text"></p>
+    <button class="btn" id="restart" type="button">Play again</button>
+  </section>
+</main>
+
+<script src="map-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
